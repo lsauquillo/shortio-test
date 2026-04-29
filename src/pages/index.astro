@@ -1,11 +1,49 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<form id="form">
+  <input
+    id="urlInput"
+    type="url"
+    required
+    placeholder="https://ejemplo.com"
+  />
+  <button type="submit">Acortar</button>
+</form>
+
+<p id="result"></p>
+
+<script is:inline>
+  const form = document.getElementById("form");
+  const input = document.getElementById("urlInput");
+  const result = document.getElementById("result");
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const url = input.value.trim();
+
+    const response = await fetch("/api/shorten", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ url })
+    });
+
+    const text = await response.text();
+
+    if (!response.ok) {
+      result.textContent = "Error: " + text;
+      return;
+    }
+
+    const data = JSON.parse(text);
+
+    if (data.shortURL) {
+      result.innerHTML = `<a href="${data.shortURL}" target="_blank">${data.shortURL}</a>`;
+    } else {
+      result.textContent = text;
+    }
+  });
+</script>
